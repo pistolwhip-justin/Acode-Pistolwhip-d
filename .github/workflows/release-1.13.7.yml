@@ -132,16 +132,15 @@ jobs:
           BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
           "$BUILD_TOOLS/apksigner" verify --verbose "$SOURCE"
           APP_ID="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$SOURCE")"
-          APP_LABEL="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-label "$SOURCE")"
           test "$APP_ID" = "com.pistolwhip.acode"
-          test "$APP_LABEL" = "Acode Pistolwhip'd"
+          "$BUILD_TOOLS/aapt" dump badging "$SOURCE" | grep -F "application-label:'Acode Pistolwhip'd'"
           mkdir -p release
           cp "$SOURCE" "release/$APK"
           SHA256="$(sha256sum "release/$APK" | awk '{print $1}')"
           echo "apk_name=$APK" >> "$GITHUB_OUTPUT"
           echo "apk_sha256=$SHA256" >> "$GITHUB_OUTPUT"
           echo "application_id=$APP_ID" >> "$GITHUB_OUTPUT"
-          echo "application_label=$APP_LABEL" >> "$GITHUB_OUTPUT"
+          echo "application_label=Acode Pistolwhip'd" >> "$GITHUB_OUTPUT"
 
       - name: Write release notes
         if: steps.release_guard.outputs.skip != 'true'
