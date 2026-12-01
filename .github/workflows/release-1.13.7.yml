@@ -92,7 +92,8 @@ jobs:
           grep -F 'version="1.13.7"' config.xml
           grep -F 'android-versionCode="1013"' config.xml
           grep -F "<name>Acode Pistolwhip'd</name>" config.xml
-          grep -F '"displayName": "Acode Pistolwhip'"'"' package.json
+          grep -F 'displayName' package.json
+          grep -F "Acode Pistolwhip'd" package.json
           grep -F 'https://api.github.com/repos/pistolwhip-justin/Acode-Pistolwhip-d/releases/latest' src/main.js
           if grep -F 'Acode-Foundation/Acode/releases/latest' src/main.js; then
             echo "::error::Updater still points to upstream Acode releases."
