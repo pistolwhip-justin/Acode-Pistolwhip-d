@@ -23,15 +23,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p dist
-          gh release download "v1.13.6" \
+          gh release download "v1.13.7" \
             --repo "$GITHUB_REPOSITORY" \
-            --pattern "Acode-Pistolwhip-1.13.6.apk" \
+            --pattern "Acode-Pistolwhipd-1.13.7.apk" \
             --dir dist
           test -s dist/Acode-Pistolwhip-1.13.6.apk
 
       - name: Verify release asset checksum
         run: |
-          EXPECTED="77fefa12ec8425aef477057c3d1d6a4fe50251ed81df92eaa8c04683f0fef1fb"
+          EXPECTED="7ca512574124b26824f2d0f386054bed3f4f8d57479884d78d4962b02600bea6"
           ACTUAL="$(sha256sum dist/Acode-Pistolwhip-1.13.6.apk | awk '{print $1}')"
           test "$ACTUAL" = "$EXPECTED"
           echo "Verified APK SHA-256: $ACTUAL" >> "$GITHUB_STEP_SUMMARY"
@@ -39,7 +39,7 @@ jobs:
       - name: Upload APK as downloadable artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Acode-Pistolwhip-1.13.6-APK
+          name: Acode-Pistolwhipd-1.13.7-APK
           path: dist/Acode-Pistolwhip-1.13.6.apk
           if-no-files-found: error
           retention-days: 7
