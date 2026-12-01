@@ -418,7 +418,7 @@ async function onDeviceReady() {
 		navigator.onLine
 	) {
 		cordova.plugin.http.sendRequest(
-			"https://api.github.com/repos/Acode-Foundation/Acode/releases/latest",
+			"https://api.github.com/repos/pistolwhip-justin/Acode-Pistolwhip-d/releases/latest",
 			{
 				method: "GET",
 				responseType: "json",
