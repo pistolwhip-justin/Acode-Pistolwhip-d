@@ -32,7 +32,7 @@ jobs:
       - name: Verify release asset checksum
         run: |
           EXPECTED="7ca512574124b26824f2d0f386054bed3f4f8d57479884d78d4962b02600bea6"
-          ACTUAL="$(sha256sum dist/Acode-Pistolwhip-1.13.6.apk | awk '{print $1}')"
+          ACTUAL="$(sha256sum dist/Acode-Pistolwhipd-1.13.7.apk | awk '{print $1}')"
           test "$ACTUAL" = "$EXPECTED"
           echo "Verified APK SHA-256: $ACTUAL" >> "$GITHUB_STEP_SUMMARY"
 
@@ -40,6 +40,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Acode-Pistolwhipd-1.13.7-APK
-          path: dist/Acode-Pistolwhip-1.13.6.apk
+          path: dist/Acode-Pistolwhipd-1.13.7.apk
           if-no-files-found: error
           retention-days: 7
