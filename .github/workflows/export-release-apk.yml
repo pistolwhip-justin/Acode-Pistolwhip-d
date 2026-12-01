@@ -27,7 +27,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --pattern "Acode-Pistolwhipd-1.13.7.apk" \
             --dir dist
-          test -s dist/Acode-Pistolwhip-1.13.6.apk
+          test -s dist/Acode-Pistolwhipd-1.13.7.apk
 
       - name: Verify release asset checksum
         run: |
