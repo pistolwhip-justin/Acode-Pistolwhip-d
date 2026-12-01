@@ -1,0 +1,194 @@
+name: Release 1.13.7
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/release-1.13.7.yml"
+      - "README.md"
+      - "config.xml"
+      - "package.json"
+      - "src/main.js"
+      - "src/lib/config.js"
+      - "src/pages/about/about.js"
+      - "utils/config.js"
+      - "utils/setup.js"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: acode-pistolwhip-release-1.13.7
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish Acode Pistolwhip'd test APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout exact source and submodules
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Check release state
+        id: release_guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.13.7"
+          APK_NAME="Acode-Pistolwhipd-1.13.7.apk"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            ASSET_PRESENT="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '[.assets[].name] | index("'"\"'$APK_NAME'\"'"") != null')"
+            if [ "$ASSET_PRESENT" = "true" ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "Verified release already exists; preserving its tag and assets."
+              exit 0
+            fi
+            echo "::error::Release $TAG exists but is incomplete. Refusing to modify it."
+            exit 1
+          fi
+          if git ls-remote --exit-code origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "::error::Tag $TAG already exists without a verified release."
+            exit 1
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java
+        if: steps.release_guard.outputs.skip != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        if: steps.release_guard.outputs.skip != 'true'
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+
+      - name: Set up Node.js
+        if: steps.release_guard.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up pnpm
+        if: steps.release_guard.outputs.skip != 'true'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+          run_install: false
+
+      - name: Verify derivative identity and update channel
+        if: steps.release_guard.outputs.skip != 'true'
+        run: |
+          grep -F 'const ID_PAID = "com.pistolwhip.acode";' utils/config.js
+          grep -F 'const ID_PAID = "com.pistolwhip.acode";' utils/setup.js
+          grep -F 'config.HAS_PRO = !isFreePackage;' src/main.js
+          grep -F 'version="1.13.7"' config.xml
+          grep -F 'android-versionCode="1013"' config.xml
+          grep -F "<name>Acode Pistolwhip'd</name>" config.xml
+          grep -F '"displayName": "Acode Pistolwhip'"'"' package.json
+          grep -F 'https://api.github.com/repos/pistolwhip-justin/Acode-Pistolwhip-d/releases/latest' src/main.js
+          if grep -F 'Acode-Foundation/Acode/releases/latest' src/main.js; then
+            echo "::error::Updater still points to upstream Acode releases."
+            exit 1
+          fi
+          grep -F 'https://github.com/pistolwhip-justin/Acode-Pistolwhip-d' src/lib/config.js
+          grep -F "Acode Pistolwhip'd" src/pages/about/about.js
+          test -d codemirror-lsp-client
+          test "$(find codemirror-lsp-client -maxdepth 1 -type f | wc -l)" -gt 0
+
+      - name: Install dependencies and initialize Cordova
+        if: steps.release_guard.outputs.skip != 'true'
+        run: pnpm run setup
+
+      - name: Run automated tests
+        if: steps.release_guard.outputs.skip != 'true'
+        run: pnpm run test
+
+      - name: Run type checks
+        if: steps.release_guard.outputs.skip != 'true'
+        run: pnpm run typecheck
+
+      - name: Build paid variant (Pro enabled, ads excluded)
+        if: steps.release_guard.outputs.skip != 'true'
+        run: |
+          pnpm run build paid dev apk
+          test -f platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          test ! -d plugins/admob-plus-cordova
+
+      - name: Verify APK identity, signature, and name
+        if: steps.release_guard.outputs.skip != 'true'
+        id: apk
+        run: |
+          APK="Acode-Pistolwhipd-1.13.7.apk"
+          SOURCE="platforms/android/app/build/outputs/apk/debug/app-debug.apk"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$SOURCE"
+          APP_ID="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$SOURCE")"
+          APP_LABEL="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-label "$SOURCE")"
+          test "$APP_ID" = "com.pistolwhip.acode"
+          test "$APP_LABEL" = "Acode Pistolwhip'd"
+          mkdir -p release
+          cp "$SOURCE" "release/$APK"
+          SHA256="$(sha256sum "release/$APK" | awk '{print $1}')"
+          echo "apk_name=$APK" >> "$GITHUB_OUTPUT"
+          echo "apk_sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "application_id=$APP_ID" >> "$GITHUB_OUTPUT"
+          echo "application_label=$APP_LABEL" >> "$GITHUB_OUTPUT"
+
+      - name: Write release notes
+        if: steps.release_guard.outputs.skip != 'true'
+        run: |
+          cat > release-notes.md <<'EOF'
+          # Acode Pistolwhip'd 1.13.7 — test release
+
+          Phase 2: derivative identity and update-channel isolation.
+
+          - Android application label: Acode Pistolwhip'd, intended to distinguish this fork from upstream Acode in Android system app surfaces.
+          - App update checks now use this fork's GitHub Releases feed, not upstream Acode.
+          - About-screen GitHub link points to this fork.
+          - Pro features enabled through Acode's paid build variant.
+          - AdMob and legacy consent plugin integration excluded.
+          - Android package: com.pistolwhip.acode.
+          - Debug/sideload APK signed with the runner's Android debug key; not a Play Store or production-signed build.
+
+          Please verify installation, the installer/Settings/home/app-drawer label, the first-launch update consent, and that any update notification links to this fork's release page. Physical-device behavior has not been verified by CI.
+          EOF
+          printf '\nAPK SHA-256: %s\n' "${{ steps.apk.outputs.apk_sha256 }}" >> release-notes.md
+
+      - name: Publish immutable GitHub Release
+        if: steps.release_guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.13.7" "release/${{ steps.apk.outputs.apk_name }}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Acode Pistolwhip'd 1.13.7" \
+            --notes-file release-notes.md \
+            --target "$GITHUB_SHA"
+
+      - name: Verify release, tag, asset, and checksum
+        if: steps.release_guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.13.7"
+          APK_NAME="${{ steps.apk.outputs.apk_name }}"
+          git fetch origin "refs/tags/$TAG:refs/tags/$TAG"
+          TAG_COMMIT="$(git rev-list -n 1 "$TAG")"
+          test "$TAG_COMMIT" = "$GITHUB_SHA"
+          RELEASE_JSON="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG")"
+          ASSET_URL="$(printf '%s' "$RELEASE_JSON" | jq -r --arg name "$APK_NAME" '.assets[] | select(.name == $name) | .browser_download_url')"
+          ASSET_DIGEST="$(printf '%s' "$RELEASE_JSON" | jq -r --arg name "$APK_NAME" '.assets[] | select(.name == $name) | .digest')"
+          test -n "$ASSET_URL"
+          test "$ASSET_URL" != "null"
+          test "$ASSET_DIGEST" = "sha256:${{ steps.apk.outputs.apk_sha256 }}"
+          echo "Release published: $ASSET_URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK SHA-256: ${{ steps.apk.outputs.apk_sha256 }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Source commit and release tag: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
