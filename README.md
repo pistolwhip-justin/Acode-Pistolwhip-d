@@ -1,8 +1,8 @@
-# ⚡ Acode — Pistol Whip Edition
+# ⚡ Acode Pistolwhip'd
 
-&nbsp;&nbsp;![Build Status](https://img.shields.io/github/actions/workflow/status/pistolwhip-justin/Acode-Pistolwhip-d/release-1.13.6.yml)&nbsp;&nbsp;&nbsp;&nbsp;![License](https://img.shields.io/badge/license-MIT-green.svg)&nbsp;&nbsp;&nbsp;&nbsp;![Android](https://img.shields.io/badge/platform-Android-brightgreen.svg)&nbsp;&nbsp;&nbsp;&nbsp;![Version](https://img.shields.io/badge/version-1.13.6-blue.svg)
+&nbsp;&nbsp;![Build Status](https://img.shields.io/github/actions/workflow/status/pistolwhip-justin/Acode-Pistolwhip-d/release-1.13.7.yml)&nbsp;&nbsp;&nbsp;&nbsp;![License](https://img.shields.io/badge/license-MIT-green.svg)&nbsp;&nbsp;&nbsp;&nbsp;![Android](https://img.shields.io/badge/platform-Android-brightgreen.svg)&nbsp;&nbsp;&nbsp;&nbsp;![Version](https://img.shields.io/badge/version-1.13.7-blue.svg)
 
-Welcome to my Android code-editor side quest! This is my customized build of **Acode**, starting from the complete upstream source and turning it into a no-ad, Pro-enabled editor that I can build, inspect, test, and maintain through GitHub.
+Welcome to my Android code-editor side quest! This is **Acode Pistolwhip'd**, my derivative build of the complete upstream Acode source, customized as a no-ad, Pro-enabled editor that I can build, inspect, test, and maintain through GitHub.
 
 The goal is pretty simple: keep the useful Acode experience, ditch the advertising integration and paid-feature gate, and keep the whole process transparent. No mystery APKs, no modified third-party downloads, and no guessing about what went into a build.
 
@@ -51,9 +51,9 @@ Acode-Pistolwhip-d/
 
 ### Download
 
-The current test build is available from the [GitHub Releases page](https://github.com/pistolwhip-justin/Acode-Pistolwhip-d/releases).
+The current test build is available from the [Acode Pistolwhip'd GitHub Releases page](https://github.com/pistolwhip-justin/Acode-Pistolwhip-d/releases/tag/v1.13.7).
 
-- **Version:** 1.13.6
+- **Version:** 1.13.7
 - **Android package:** `com.pistolwhip.acode`
 - **Build variant:** `paid` (Pro features enabled)
 - **Advertising integration:** AdMob and legacy consent plugin integration excluded.
@@ -105,13 +105,13 @@ The generated debug APK is created at:
 platforms/android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The `paid` argument is deliberate: upstream build configuration assigns the paid package identity and excludes AdMob integration. Acode's runtime Pro flag is enabled for packages that are not the free package identity.
+The `paid` argument is deliberate: upstream build configuration assigns the paid package identity and excludes AdMob integration. Acode's runtime Pro flag is enabled for packages that are not the free package identity. The fork's Android label is **Acode Pistolwhip'd**, so it is distinguishable from the original app.
 
 ## 🤖 GitHub Actions & Releases
 
 Each version gets its own release workflow. The current workflow is:
 
-`.github/workflows/release-1.13.6.yml`
+`.github/workflows/release-1.13.7.yml`
 
 It checks the release/tag state, checks out the exact source and submodule, configures the Java/Android/Node toolchain, runs tests and type checks, builds the paid APK, verifies the package ID and APK signature, and publishes the APK as a GitHub Release asset.
 
@@ -119,15 +119,15 @@ The release guard is intentionally strict: an existing complete release is left 
 
 The helper workflow `.github/workflows/export-release-apk.yml` retrieves the already-published APK, verifies its SHA-256, and exports a short-lived Actions artifact for in-chat file delivery. The GitHub Release remains the canonical distribution location.
 
-## 🧭 Next Development Phase
+## 🛠️ Phase 2 — Fork identity and update-channel isolation
 
-The next phase will standardize the derivative's branding to **Acode Pistolwhip'd** and address the Android-device testing feedback below. Update all derivative/user-facing references currently using “Acode Pistol Whip” or “Acode — Pistol Whip Edition,” including the Android application label/display name, README and other documentation, About/metadata surfaces, GitHub Actions workflow/release presentation where appropriate, and future release notes.
+This phase implements the requested first-release identity and updater isolation. The derivative is branded **Acode Pistolwhip'd** in its Android app label, package metadata, About screen, README, and release presentation.
 
-**Android system-visible app identity (acceptance requirement):** The installed app must be identified as **Acode Pistolwhip'd**—not simply “Acode”—in the Android package installer/install confirmation, Settings > Apps, home screen, and app drawer. This is essential so the derivative is clearly distinguishable when the upstream Acode app is also installed. A README or in-app title change alone does not satisfy this requirement.
+**Android system-visible identity:** Cordova's app name is now **Acode Pistolwhip'd**, which is used for the Android application label and launcher aliases. The physical-device check remains required to confirm the installer, Settings > Apps, home screen, and app drawer all show the derivative name.
 
-**First-launch and update behavior (acceptance requirement):** The first-launch dialog asking the user to confirm automatic updates must be investigated. Trace the updater's actual source, repository/release feed, package/asset selection, and signing/update compatibility. Any automatic update check or installation must target this derivative's own repository/releases and package—not the original Acode application. Do not assume the custom package ID redirects the updater. If the inherited updater cannot be isolated safely, disable or replace it with a derivative-owned update mechanism before release. Verify the prompt and update target on-device; never permit an upstream update to be offered or installed as an update to this fork.
+**Automatic update channel:** The first-launch consent remains, but the app-update check now queries `pistolwhip-justin/Acode-Pistolwhip-d` releases instead of the upstream Acode release feed. The About screen's GitHub link also points to this fork. The update notification opens the derivative's release page. Verify this behavior on-device; the app does not silently install an upstream APK.
 
-Preserve upstream Acode attribution, copyright and MIT license notices. Do not change technical identifiers (including the Android application ID `com.pistolwhip.acode`) or the GitHub repository slug as part of this branding/update-isolation phase unless separately approved. The already-published `v1.13.6` release remains immutable; deliver the changes in a new versioned release after implementation and testing. This phase is recorded as planned only and must not be started until the user provides further feedback/authorization.
+Preserve upstream Acode attribution, copyright and MIT license notices. Do not change technical identifiers (including the Android application ID `com.pistolwhip.acode`) or the GitHub repository slug as part of this branding/update-isolation phase unless separately approved. The already-published `v1.13.6` release remains immutable. This phase is delivered as `v1.13.7` for device testing.
 
 ## 🧪 Testing & Known Limitations
 
@@ -177,4 +177,4 @@ This is an independently built, unofficial derivative supplied for testing. It i
 
 ---
 
-Last updated: 2026-11-19
+Last updated: 2026-12-01
