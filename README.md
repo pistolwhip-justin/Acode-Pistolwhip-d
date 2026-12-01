@@ -117,7 +117,7 @@ It checks the release/tag state, checks out the exact source and submodule, conf
 
 The release guard is intentionally strict: an existing complete release is left alone; an incomplete or inconsistent release fails safely instead of being overwritten.
 
-The helper workflow `.github/workflows/export-release-apk.yml` retrieves the already-published APK, verifies its SHA-256, and exports a short-lived Actions artifact for in-chat file delivery. The GitHub Release remains the canonical distribution location.
+The helper workflow `.github/workflows/export-release-apk.yml` retrieves the published 1.13.7 APK, verifies its SHA-256, and exports a short-lived Actions artifact for in-chat file delivery. The GitHub Release remains the canonical distribution location.
 
 ## 🛠️ Phase 2 — Fork identity and update-channel isolation
 
@@ -130,6 +130,10 @@ This phase implements the requested first-release identity and updater isolation
 Preserve upstream Acode attribution, copyright and MIT license notices. Do not change technical identifiers (including the Android application ID `com.pistolwhip.acode`) or the GitHub repository slug as part of this branding/update-isolation phase unless separately approved. The already-published `v1.13.6` release remains immutable. This phase is delivered as `v1.13.7` for device testing.
 
 ## 🧪 Testing & Known Limitations
+
+- ✅ Version 1.13.7 release workflow succeeded; automated tests and type checks passed.
+- ✅ APK signature verified; package ID and system app label verified from the built APK.
+- ⏳ Physical-device installation and first-launch/update behavior still require testing.
 
 - ✅ Automated tests passed for the 1.13.6 source.
 - ✅ Type checks passed.
