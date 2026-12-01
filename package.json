@@ -1,8 +1,8 @@
 {
   "name": "com.foxdebug.acode",
-  "displayName": "Acode",
-  "version": "1.13.6",
-  "description": "Acode is a code editor for android",
+  "displayName": "Acode Pistolwhip'd",
+  "version": "1.13.7",
+  "description": "Acode Pistolwhip'd is an independent Pro-enabled, no-ad Android code editor build.",
   "scripts": {
     "lang": "node ./utils/lang.js",
     "build": "sh utils/scripts/build.sh",
