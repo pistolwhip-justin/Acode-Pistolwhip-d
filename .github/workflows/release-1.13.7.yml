@@ -42,7 +42,7 @@ jobs:
           TAG="v1.13.7"
           APK_NAME="Acode-Pistolwhipd-1.13.7.apk"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            ASSET_PRESENT="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '[.assets[].name] | index("'"\"'$APK_NAME'\"'"") != null')"
+            ASSET_PRESENT="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[].name' | grep -Fx "$APK_NAME" >/dev/null && echo true || echo false)"
             if [ "$ASSET_PRESENT" = "true" ]; then
               echo "skip=true" >> "$GITHUB_OUTPUT"
               echo "Verified release already exists; preserving its tag and assets."
